@@ -27,7 +27,7 @@ gui = ["dep:eframe", "dep:egui", "dep:rfd", "dep:app-update-ui", "dep:app-diagno
 serde = { version = "=1.0.229", features = ["derive"] }
 serde_json = "=1.0.154"
 sha2 = "=0.11.1"
-zip = { version = "=9.2.0", default-features = false, features = ["deflate"] }
+zip = { version = "=9.8.1", default-features = false, features = ["deflate"] }
 jiff = { version = "=1.0.2", features = ["serde"] }
 anyhow = "=1.0.104"
 tracing = "=0.1.44"
@@ -45,7 +45,7 @@ app-diagnostics = { git = "https://github.com/handsomefox/app-internals", tag = 
 # GUI + dialogs: optional, enabled by the `gui` feature (see [features]).
 eframe = { version = "=0.37.0", default-features = false, features = ["clipboard", "default_fonts", "glow", "x11"], optional = true }
 egui = { version = "=0.37.0", features = ["monochrome_emoji_fonts"], optional = true }
-rfd = { version = "=0.17.2", default-features = false, features = ["common-controls-v6", "xdg-portal"], optional = true }
+rfd = { version = "=0.18.0", default-features = false, features = ["common-controls-v6", "xdg-portal"], optional = true }
 
 [target.'cfg(windows)'.dependencies]
 windows-sys = { version = "=0.61.2", features = [
