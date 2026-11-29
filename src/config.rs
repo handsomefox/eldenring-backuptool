@@ -125,7 +125,7 @@ pub fn log_level(path: &Path) -> String {
 }
 
 fn preserve_broken(path: &Path) -> Option<PathBuf> {
-    let ts = chrono::Utc::now().format("%Y%m%d-%H%M%S");
+    let ts = jiff::Timestamp::now().strftime("%Y%m%d-%H%M%S");
     let mut bad = path.as_os_str().to_owned();
     bad.push(format!(".bad-{ts}"));
     let bad = PathBuf::from(bad);

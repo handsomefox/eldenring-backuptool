@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 use std::sync::mpsc::{self, Receiver, TryRecvError};
 use std::time::{Duration, Instant};
 
-use chrono::{DateTime, Local, Utc};
+use jiff::{Timestamp, tz::TimeZone};
 
 use save_guard::config::{self, Config, MAX_RETENTION, MIN_INTERVAL_SECS};
 use save_guard::discovery::{self, SaveCandidate};
@@ -1201,19 +1201,18 @@ fn human_size(bytes: u64) -> String {
     }
 }
 
-fn local_time(t: DateTime<Utc>) -> String {
-    t.with_timezone(&Local)
-        .format("%Y-%m-%d %H:%M:%S")
+fn local_time(t: Timestamp) -> String {
+    t.to_zoned_datetime(TimeZone::system())
+        .strftime("%Y-%m-%d %H:%M:%S")
         .to_string()
 }
 
 fn system_local(t: std::time::SystemTime) -> String {
-    let dt: DateTime<Utc> = t.into();
-    local_time(dt)
+    Timestamp::try_from(t).map_or_else(|_| "unknown".to_owned(), local_time)
 }
 
-fn relative_age(t: DateTime<Utc>) -> String {
-    let secs = (Utc::now() - t).num_seconds().max(0);
+fn relative_age(t: Timestamp) -> String {
+    let secs = Timestamp::now().duration_since(t).as_secs().max(0);
     if secs < 60 {
         format!("{secs}s ago")
     } else if secs < 3600 {

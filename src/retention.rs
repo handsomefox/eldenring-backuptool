@@ -294,7 +294,7 @@ mod tests {
         let metadata = earlier.dir.join(snapshot::METADATA_FILE);
         let mut json: serde_json::Value =
             serde_json::from_slice(&std::fs::read(&metadata).unwrap()).unwrap();
-        let ahead = earlier.metadata.created_utc + chrono::Duration::days(365);
+        let ahead = earlier.metadata.created_utc + jiff::SignedDuration::from_hours(365 * 24);
         json["created_utc"] = serde_json::json!(ahead);
         std::fs::write(&metadata, serde_json::to_vec(&json).unwrap()).unwrap();
 
@@ -442,7 +442,7 @@ mod tests {
 
     /// A listed snapshot made at `minute`, without touching the disk.
     fn listed(minute: i64, reason: Reason, damaged: bool) -> Checked {
-        let created = chrono::DateTime::from_timestamp(1_700_000_000 + minute * 60, 0).unwrap();
+        let created = jiff::Timestamp::from_second(1_700_000_000 + minute * 60).unwrap();
         Checked {
             snapshot: Snapshot {
                 dir: PathBuf::from(format!("/snapshots/{minute}")),
@@ -469,7 +469,7 @@ mod tests {
             .zip(snaps)
             .filter(|(remove, _)| *remove)
             .map(|(_, checked)| {
-                (checked.snapshot.metadata.created_utc.timestamp() - 1_700_000_000) / 60
+                (checked.snapshot.metadata.created_utc.as_second() - 1_700_000_000) / 60
             })
             .collect()
     }

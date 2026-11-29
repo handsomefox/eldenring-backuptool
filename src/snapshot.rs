@@ -15,7 +15,7 @@ use std::sync::{LazyLock, Mutex, PoisonError};
 use std::time::{Duration, SystemTime};
 
 use anyhow::{Context, Result, bail};
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
@@ -72,8 +72,8 @@ pub struct FileHash {
 pub struct Metadata {
     pub format_version: u32,
     pub steamid: String,
-    pub created_utc: DateTime<Utc>,
-    pub source_modified_utc: Option<DateTime<Utc>>,
+    pub created_utc: Timestamp,
+    pub source_modified_utc: Option<Timestamp>,
     pub reason: Reason,
     pub app_version: String,
     pub files: Vec<FileHash>,
@@ -532,14 +532,14 @@ pub fn newest(dest: &Path, steamid: &str) -> Option<Snapshot> {
     None
 }
 
-fn system_time_to_utc(t: SystemTime) -> Option<DateTime<Utc>> {
-    DateTime::<Utc>::from_timestamp(
+fn system_time_to_utc(t: SystemTime) -> Option<Timestamp> {
+    Timestamp::from_second(
         t.duration_since(std::time::UNIX_EPOCH)
             .ok()?
             .as_secs()
             .cast_signed(),
-        0,
     )
+    .ok()
 }
 
 /// Create a snapshot of `source_files` (the `.sl2` and optional `.sl2.bak`).
@@ -610,7 +610,7 @@ pub fn create_with_hook(
                     .ok()
                     .and_then(|m| m.modified().ok())
                     .and_then(system_time_to_utc);
-                let created = Utc::now();
+                let created = Timestamp::now();
                 let metadata = Metadata {
                     format_version: METADATA_VERSION,
                     steamid: steamid.to_string(),
@@ -917,12 +917,12 @@ pub fn check_files(dir: &Path, expected: &[FileHash]) -> Result<()> {
     Ok(())
 }
 
-fn unique_final_dir(snaps_dir: &Path, created: DateTime<Utc>, files: &[FileHash]) -> PathBuf {
+fn unique_final_dir(snaps_dir: &Path, created: Timestamp, files: &[FileHash]) -> PathBuf {
     let short = files.first().map_or_else(
         || "00000000".to_string(),
         |f| f.sha256[..8.min(f.sha256.len())].to_string(),
     );
-    let base = format!("{}-{}", created.format("%Y%m%d-%H%M%S"), short);
+    let base = format!("{}-{}", created.strftime("%Y%m%d-%H%M%S"), short);
     let mut dir = snaps_dir.join(&base);
     let mut n = 1;
     while dir.exists() {
@@ -983,6 +983,52 @@ mod tests {
             .join(format!("extracted-{}", name.replace('.', "-")));
         extract(&snap.dir, &out).unwrap();
         std::fs::read(out.join(name)).unwrap()
+    }
+
+    /// Versions up to 1.3.0 wrote these times with chrono, which pads
+    /// fractions to 3, 6, or 9 digits. Their snapshots must stay readable,
+    /// and their folders keep the same name format.
+    #[test]
+    fn metadata_times_written_by_chrono_still_load() {
+        let load = |created: &str, modified: serde_json::Value| {
+            serde_json::from_value::<Metadata>(serde_json::json!({
+                "format_version": METADATA_VERSION,
+                "steamid": "111",
+                "created_utc": created,
+                "source_modified_utc": modified,
+                "reason": "manual",
+                "app_version": "1.3.0",
+                "files": [],
+                "archive": ARCHIVE_FILE,
+                "stored_bytes": 0,
+                "archive_sha256": "",
+            }))
+            .unwrap()
+        };
+        for (text, nanos) in [
+            ("2023-11-14T22:13:20Z", 0),
+            ("2023-11-14T22:13:20.120Z", 120_000_000),
+            ("2023-11-14T22:13:20.123456Z", 123_456_000),
+            ("2023-11-14T22:13:20.123456700Z", 123_456_700),
+        ] {
+            let metadata = load(text, serde_json::json!("2023-11-14T22:13:20Z"));
+            let created = Timestamp::new(1_700_000_000, nanos).unwrap();
+            assert_eq!(metadata.created_utc, created, "{text}");
+            assert_eq!(
+                metadata.source_modified_utc,
+                Some(Timestamp::from_second(1_700_000_000).unwrap())
+            );
+            let dir = unique_final_dir(Path::new("missing"), created, &[]);
+            assert_eq!(dir, Path::new("missing").join("20231114-221320-00000000"));
+        }
+        let metadata = load("2023-11-14T22:13:20Z", serde_json::Value::Null);
+        assert_eq!(metadata.source_modified_utc, None);
+    }
+
+    #[test]
+    fn a_modified_time_out_of_range_is_left_out() {
+        let year_10000 = std::time::UNIX_EPOCH + Duration::from_hours(70_389_528);
+        assert_eq!(system_time_to_utc(year_10000), None);
     }
 
     fn reset_archive_hash_count() {
