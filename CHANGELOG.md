@@ -2,6 +2,15 @@
 
 Releases before 1.0.7 are listed on the [releases page](https://github.com/handsomefox/eldenring-backuptool/releases).
 
+## 1.3.1
+
+- Replace the library that handles dates, which is no longer maintained. Your existing backups
+  still load and restore. If you go back to 1.3.0, it can read backups made by this version.
+- Update the libraries that write and read backup archives, unpack app updates, open file dialogs,
+  and read web addresses, along with smaller dependencies. The web address library update clears a
+  security advisory, RUSTSEC-2026-0592.
+- Build with Rust 1.100.1.
+
 ## 1.3.0
 
 - Opening Save Guard while it is already open brings the open window to the front instead of
