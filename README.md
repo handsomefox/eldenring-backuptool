@@ -116,7 +116,7 @@ Save Guard keeps the newest snapshots up to the **Keep newest snapshots** settin
 
 ## Development
 
-The toolchain is pinned to Rust 1.100.0 in `rust-toolchain.toml`, and the package uses edition 2024. This repo cross-builds Windows binaries from Linux with [`cargo-xwin`](https://github.com/rust-cross/cargo-xwin). On Windows, use the normal MSVC target.
+The toolchain is pinned to Rust 1.100.1 in `rust-toolchain.toml`, and the package uses edition 2024. This repo cross-builds Windows binaries from Linux with [`cargo-xwin`](https://github.com/rust-cross/cargo-xwin). On Windows, use the normal MSVC target.
 
 CI runs these three commands on Ubuntu and the last two on Windows, along with `cargo audit` and `cargo machete`. Both workflows come from [handsomefox/app-workflows](https://github.com/handsomefox/app-workflows), which the other apps share:
 
