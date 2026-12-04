@@ -29,7 +29,7 @@ serde_json = "=1.0.154"
 sha2 = "=0.11.1"
 zip = { version = "=9.8.1", default-features = false, features = ["deflate"] }
 jiff = { version = "=1.0.2", features = ["serde"] }
-anyhow = "=1.0.104"
+anyhow = "=1.0.105"
 tracing = "=0.1.44"
 directories = "=6.0.0"
 # The crates the apps share, from handsomefox/app-internals. `lib.rs` re-exports
