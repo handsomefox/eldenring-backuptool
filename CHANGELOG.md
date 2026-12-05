@@ -2,6 +2,11 @@
 
 Releases before 1.0.7 are listed on the [releases page](https://github.com/handsomefox/eldenring-backuptool/releases).
 
+## 1.3.2
+
+- Update the libraries that write and read backup archives, unpack app updates, and handle dates,
+  along with smaller dependencies.
+
 ## 1.3.1
 
 - Replace the library that handles dates, which is no longer maintained. Your existing backups
