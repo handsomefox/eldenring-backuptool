@@ -26,7 +26,7 @@ gui = ["dep:eframe", "dep:egui", "dep:rfd", "dep:app-update-ui", "dep:app-diagno
 [dependencies]
 serde = { version = "=1.0.229", features = ["derive"] }
 serde_json = "=1.0.154"
-sha2 = "=0.11.1"
+sha2 = "=0.11.3"
 zip = { version = "=9.9.0", default-features = false, features = ["deflate"] }
 jiff = { version = "=1.0.3", features = ["serde"] }
 anyhow = "=1.0.105"
