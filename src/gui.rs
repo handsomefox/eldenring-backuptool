@@ -730,6 +730,7 @@ impl App {
 
         egui::Grid::new("status_grid")
             .num_columns(2)
+            .striped(false)
             .spacing([16.0, 6.0])
             .show(ui, |ui| {
                 let sel = self
@@ -966,6 +967,7 @@ impl App {
     fn settings(&mut self, ui: &mut egui::Ui) {
         egui::Grid::new("settings_grid")
             .num_columns(2)
+            .striped(false)
             .spacing([12.0, 8.0])
             .show(ui, |ui| {
                 ui.label("Backup destination:");
