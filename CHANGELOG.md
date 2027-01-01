@@ -2,6 +2,12 @@
 
 Releases before 1.0.7 are listed on the [releases page](https://github.com/handsomefox/eldenring-backuptool/releases).
 
+## 1.3.3
+
+- Update the libraries that draw the window, read JSON, write and read backup archives, check file
+  hashes, handle dates, and call Windows, along with smaller dependencies. The JSON library update
+  clears three security advisories: RUSTSEC-2026-0649, RUSTSEC-2026-0650, and RUSTSEC-2026-0659.
+
 ## 1.3.2
 
 - Update the libraries that write and read backup archives, unpack app updates, and handle dates,
